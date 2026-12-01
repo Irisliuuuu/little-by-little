@@ -1,499 +1,386 @@
+from pathlib import Path
 
-<!DOCTYPE html>
+html = r'''<!DOCTYPE html>
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8edf2">
+<meta name="description" content="little by little. 個人生活管理與成長紀錄">
 <title>little by little.</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
-
-:root {
-  --pink:#f3dce6;
-  --pink-dark:#c58da6;
-  --blue:#dceaf3;
-  --blue-dark:#789db8;
-  --cream:#fffdfb;
-  --bg:#f8f7f6;
-  --text:#514b50;
-  --muted:#a49ba1;
-  --border:#eee8e9;
-  --green:#a6c5ae;
+:root{
+ --pink:#f3dce6;--pink2:#f9edf2;--rose:#b47f99;--blue:#dceaf3;--blue2:#edf4f8;
+ --cream:#fffdfb;--bg:#f8f7f6;--text:#514b50;--muted:#a49ba1;
+ --border:#eee8e9;--green:#a6c5ae;--shadow:0 8px 28px rgba(104,78,92,.055);
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:'Noto Sans TC',sans-serif;
-  font-size:14px;
-}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans TC',sans-serif;font-size:14px}
 button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.app{max-width:850px;margin:auto;padding:22px 20px 100px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{max-width:1040px;margin:auto;padding:22px 20px calc(100px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px}
 .logo{font-size:23px;font-weight:700;letter-spacing:-1px;color:#98758a}
 .logo small{display:block;font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:400}
-.date-label{font-size:12px;color:var(--muted)}
-.hero{
-  padding:27px;border-radius:22px;
-  background:linear-gradient(120deg,#f5e3eb,#e5eff5);
-  margin-bottom:20px;
-}
-.hero h1{font-size:23px;margin:0 0 8px;font-weight:600}
-.hero p{margin:0;color:#8d7c88;font-size:13px}
-.hero-bottom{display:flex;justify-content:space-between;align-items:end;margin-top:22px}
+.date-label{font-size:12px;color:var(--muted);text-align:right}
+.hero{padding:26px;border-radius:23px;background:linear-gradient(120deg,#f5e3eb,#e5eff5);margin-bottom:18px}
+.hero h1{font-size:clamp(20px,5vw,25px);margin:7px 0;font-weight:600}
+.hero p{margin:0;color:#8d7c88;font-size:13px;line-height:1.8}
+.hero-bottom{display:flex;justify-content:space-between;align-items:end;margin-top:18px}
 .progress{font-size:12px;color:#8d7c88}
 .progress strong{font-size:27px;display:block;color:#806d7b}
-.card{
-  background:white;border:1px solid var(--border);
-  border-radius:18px;padding:19px;margin-bottom:15px;
-}
-.card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.card{background:white;border:1px solid var(--border);border-radius:18px;padding:19px;margin-bottom:15px;box-shadow:var(--shadow);min-width:0}
+.card-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
 .card-title h2{font-size:16px;margin:0;font-weight:600}
-.sub{font-size:11px;color:var(--muted)}
-.section{margin-top:22px}
-.task{
-  display:flex;align-items:center;gap:11px;
-  padding:12px 0;border-bottom:1px solid #f4f0f1;
-}
+.sub{font-size:11px;color:var(--muted);line-height:1.6}
+.section{margin-top:20px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.task{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f4f0f1;min-width:0}
 .task:last-child{border:0}
-.check{
-  appearance:none;width:19px;height:19px;flex-shrink:0;
-  border:1.5px solid #d7c8d0;border-radius:7px;
-  cursor:pointer;position:relative;
-}
+.check{appearance:none;width:20px;height:20px;flex-shrink:0;border:1.5px solid #d7c8d0;border-radius:7px;cursor:pointer;position:relative}
 .check:checked{background:#c7a1b4;border-color:#c7a1b4}
-.check:checked:after{
-  content:'✓';position:absolute;color:white;left:3px;top:-1px;font-size:14px
-}
+.check:checked:after{content:'✓';position:absolute;color:white;left:4px;top:-1px;font-size:14px}
 .task.done .task-name{text-decoration:line-through;color:#b8b0b5}
-.task-name{flex:1;overflow-wrap:anywhere}
-.delete{border:0;background:none;color:#c8bfc4;font-size:17px;padding:4px}
-.add-row{display:flex;gap:8px;margin-top:12px}
-input,textarea,select{
-  border:1px solid var(--border);border-radius:10px;
-  padding:11px;background:#fffdfd;color:var(--text);outline:none;
-  width:100%;min-width:0;
-}
-input:focus,textarea:focus{border-color:#d5b1c2}
-textarea{resize:vertical;min-height:120px;line-height:1.8}
-.btn{
-  border:0;border-radius:10px;padding:10px 15px;
-  background:#f1e2e9;color:#896b7b;font-weight:500;
-}
+.task-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.delete{border:0;background:none;color:#c8bfc4;font-size:19px;padding:5px;flex-shrink:0}
+.add-row{display:flex;gap:8px;margin-top:12px;align-items:center}
+input,textarea,select{border:1px solid var(--border);border-radius:11px;padding:12px;background:#fffdfd;color:var(--text);outline:none;width:100%;min-width:0;font-size:14px}
+input:focus,textarea:focus,select:focus{border-color:#d5b1c2;box-shadow:0 0 0 3px #f8edf2}
+textarea{resize:vertical;min-height:125px;line-height:1.8}
+.btn{border:0;border-radius:11px;padding:11px 15px;background:#f1e2e9;color:#896b7b;font-weight:500;white-space:nowrap}
 .btn.blue{background:#e4eef5;color:#658ba5}
+.btn.ghost{background:#f7f5f5;color:#887f85}
+.btn.danger{background:#fbefef;color:#a56f76}
 .btn.small{font-size:12px;padding:8px 11px}
 .btn:active{transform:scale(.98)}
-nav{
-  position:fixed;bottom:0;left:0;right:0;
-  background:#fffdfbf0;backdrop-filter:blur(12px);
-  border-top:1px solid var(--border);
-  display:flex;justify-content:center;gap:0;
-  padding:9px 5px calc(9px + env(safe-area-inset-bottom));
-  z-index:5;
-}
-nav button{
-  flex:1;max-width:150px;border:0;background:none;
-  color:#aaa0a6;font-size:11px;padding:5px;
-}
+.page{display:none}.page.active{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffdfbf2;backdrop-filter:blur(14px);border-top:1px solid var(--border);display:flex;justify-content:center;padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:10;overflow-x:auto}
+nav button{flex:1;max-width:145px;min-width:0;border:0;background:none;color:#aaa0a6;font-size:11px;padding:5px 2px}
 nav button span{display:block;font-size:19px;margin-bottom:3px}
 nav button.active{color:#b47f99;font-weight:600}
-.page{display:none}
-.page.active{display:block}
-.day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.day-btn{
-  border:1px solid var(--border);background:white;
-  border-radius:10px;padding:10px 0;color:var(--muted);font-size:12px
-}
+.day-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.day-btn{border:1px solid var(--border);background:white;border-radius:10px;padding:10px 0;color:var(--muted);font-size:12px}
 .day-btn.active{background:#f1e1e9;color:#936e82;border-color:#e7cbd9}
 .day-btn.today{border-color:#c4d9e7}
-.empty{text-align:center;padding:24px 10px;color:#b1a8ae;font-size:12px}
-.quote{text-align:center;padding:20px;color:#a58b99;font-size:12px;line-height:2}
-.mood-row{display:flex;gap:10px;flex-wrap:wrap}
-.mood{
-  border:1px solid var(--border);border-radius:12px;
-  background:white;padding:10px 13px;font-size:19px
-}
+.empty{text-align:center;padding:22px 10px;color:#b1a8ae;font-size:12px;line-height:1.8}
+.quote{text-align:center;padding:17px;color:#a58b99;font-size:12px;line-height:2}
+.mood-row{display:flex;gap:9px;flex-wrap:wrap}
+.mood{border:1px solid var(--border);border-radius:12px;background:white;padding:10px 13px;font-size:19px}
 .mood.active{background:#f8eaf0;border-color:#dfbfd0}
-.review-number{font-size:27px;color:#9b7890;font-weight:600}
 .review-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.review-box{background:#faf6f8;padding:15px;border-radius:13px}
+.review-box{background:#faf6f8;padding:14px;border-radius:13px}
 .review-box p{margin:0;color:var(--muted);font-size:11px}
 .review-box strong{font-size:23px;color:#987b8d}
-small.hint{color:var(--muted);line-height:1.8}
-@media(min-width:650px){
- .two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
- .two-col .card{height:100%}
+.hint{color:var(--muted);font-size:11px;line-height:1.8}
+.goal{padding:14px;border:1px solid var(--border);border-radius:14px;margin-top:10px}
+.goal-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.goal-title{font-weight:600;overflow-wrap:anywhere}
+.goal-meta{font-size:11px;color:var(--muted);margin-top:5px}
+.bar{height:8px;background:#f2edf0;border-radius:20px;overflow:hidden;margin:12px 0 6px}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,#e7c5d5,#b9d2e2);border-radius:20px}
+.goal-actions{display:flex;align-items:center;gap:7px;margin-top:9px;flex-wrap:wrap}
+.timer-card{background:linear-gradient(145deg,#f8edf2,#edf4f8);text-align:center;padding:24px 18px}
+.timer-clock{font-size:clamp(48px,14vw,76px);font-weight:600;letter-spacing:2px;color:#806d7b;font-variant-numeric:tabular-nums;line-height:1.3;margin:12px 0}
+.timer-subject{max-width:420px;margin:0 auto}
+.timer-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.timer-actions .btn{min-width:100px}
+.preset-row{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin-top:13px}
+.preset{border:1px solid #e8dce3;background:#ffffffb8;border-radius:20px;padding:7px 12px;color:#8b7180;font-size:12px}
+.preset.active{background:#d9c0ce;border-color:#d9c0ce;color:white}
+.session-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #f4f0f1}
+.session-row:last-child{border:0}
+.session-name{font-weight:500;overflow-wrap:anywhere}
+.session-detail{font-size:11px;color:var(--muted);margin-top:3px}
+@media(max-width:680px){
+ .app{padding:16px 13px calc(95px + env(safe-area-inset-bottom))}
+ header{margin-bottom:17px}
+ .logo{font-size:21px}
+ .hero{padding:21px 19px;border-radius:19px}
+ .two-col{grid-template-columns:1fr;gap:0}
+ .card{padding:16px;border-radius:16px}
+ .card-title h2{font-size:15px}
+ .btn{padding:11px 13px}
+ input,textarea,select{font-size:16px} /* iOS: prevent focus zoom */
+ nav button{font-size:10px}
+ nav button span{font-size:18px}
+ .timer-card{padding:20px 13px}
+}
+@media(max-width:360px){
+ .app{padding-left:10px;padding-right:10px}
+ nav button span{font-size:16px}
+ nav button{font-size:9px}
+ .day-btn{font-size:11px}
 }
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <div class="logo">little by little.<small>YOUR PERSONAL LIFE JOURNAL</small></div>
-  <div class="date-label" id="headerDate"></div>
+ <div class="logo">little by little.<small>YOUR PERSONAL LIFE JOURNAL</small></div>
+ <div class="date-label" id="headerDate"></div>
 </header>
 
-<!-- HOME -->
 <section id="home" class="page active">
-  <div class="hero">
-    <div class="sub">TODAY IS A NEW BEGINNING</div>
-    <h1 id="greeting">今天也慢慢來 ☁️</h1>
-    <p>不用急著成為很厲害的人，先好好過今天。</p>
-    <div class="hero-bottom">
-      <div class="progress">今日完成進度<strong id="progressText">0%</strong></div>
-      <div style="font-size:30px">🌷</div>
-    </div>
-  </div>
-
-  <div class="two-col">
-    <div class="card">
-      <div class="card-title">
-        <h2>☁️ 今日 SOP</h2>
-        <span class="sub" id="sopDay"></span>
-      </div>
-      <div id="sopList"></div>
-      <button class="btn small" onclick="showPage('sop')">管理每週 SOP →</button>
-    </div>
-    <div class="card">
-      <div class="card-title">
-        <h2>📝 今日待辦</h2>
-        <span class="sub">未完成會延續至明天</span>
-      </div>
-      <div id="todoList"></div>
-      <div class="add-row">
-        <input id="todoInput" placeholder="今天還要做什麼？"
-          onkeydown="if(event.key==='Enter')addTodo()">
-        <button class="btn" onclick="addTodo()">＋</button>
-      </div>
-    </div>
-  </div>
-
+ <div class="hero">
+  <div class="sub">TODAY IS A NEW BEGINNING</div>
+  <h1 id="greeting">今天也慢慢來 ☁️</h1>
+  <p>不用急著成為很厲害的人，先好好過今天。</p>
+  <div class="hero-bottom"><div class="progress">今日完成進度<strong id="progressText">0%</strong></div><div style="font-size:30px">🌷</div></div>
+ </div>
+ <div class="two-col">
   <div class="card">
-    <div class="card-title">
-      <h2>🌱 今日的小小紀錄</h2>
-      <span class="sub">ONE GOOD THING</span>
-    </div>
-    <input id="highlight" placeholder="今天有什麼值得開心的事？"
-      onchange="saveHighlight()">
+   <div class="card-title"><h2>☁️ 今日 SOP</h2><span class="sub" id="sopDay"></span></div>
+   <div id="sopList"></div>
+   <button class="btn small" onclick="showPage('sop')">管理每週 SOP →</button>
   </div>
-  <div class="quote">“Small steps every day lead to big changes.”<br>每一個小小的進步，都值得被肯定。</div>
+  <div class="card">
+   <div class="card-title"><h2>📝 今日待辦</h2><span class="sub">未完成會延續至隔天</span></div>
+   <div id="todoList"></div>
+   <div class="add-row"><input id="todoInput" placeholder="今天還要做什麼？" onkeydown="if(event.key==='Enter')addTodo()"><button class="btn" onclick="addTodo()">＋</button></div>
+  </div>
+ </div>
+ <div class="card">
+  <div class="card-title"><h2>🌱 今日的小小紀錄</h2><span class="sub">ONE GOOD THING</span></div>
+  <input id="highlight" placeholder="今天有什麼值得開心的事？" onchange="saveHighlight()">
+ </div>
+ <div class="card">
+  <div class="card-title"><h2>🎯 正在前進的目標</h2><span class="sub">MY FUTURE</span></div>
+  <div id="homeGoals"></div>
+  <button class="btn blue small" onclick="showPage('future')">查看我的未來藍圖 →</button>
+ </div>
+ <div class="quote">“Small steps every day lead to big changes.”<br>每一個小小的進步，都值得被肯定。</div>
 </section>
 
-<!-- SOP -->
 <section id="sop" class="page">
-  <div class="card">
-    <div class="card-title">
-      <h2>🌷 我的每週 SOP</h2>
-      <span class="sub">依照星期設定不同習慣</span>
-    </div>
-    <div class="day-grid" id="dayGrid"></div>
-    <div class="section">
-      <h2 id="sopTitle" style="font-size:16px">星期一</h2>
-      <small class="hint">設定這一天希望自己完成的固定事項。</small>
-      <div id="sopEditList" style="margin-top:12px"></div>
-      <div class="add-row">
-        <input id="sopInput" placeholder="新增一個習慣，例如：閱讀 20 分鐘"
-          onkeydown="if(event.key==='Enter')addSop()">
-        <button class="btn" onclick="addSop()">新增</button>
-      </div>
-    </div>
+ <div class="card">
+  <div class="card-title"><h2>🌷 我的每週 SOP</h2><span class="sub">依照星期設定不同習慣</span></div>
+  <div class="day-grid" id="dayGrid"></div>
+  <div class="section"><h2 id="sopTitle" style="font-size:16px">星期一</h2><small class="hint">設定這一天希望自己完成的固定事項。</small>
+   <div id="sopEditList" style="margin-top:12px"></div>
+   <div class="add-row"><input id="sopInput" placeholder="例如：閱讀 20 分鐘" onkeydown="if(event.key==='Enter')addSop()"><button class="btn" onclick="addSop()">新增</button></div>
   </div>
-  <div class="quote">SOP 不是限制，而是幫助自己減少每天重新做決定的力氣。</div>
+ </div>
+ <div class="quote">SOP 不是限制，而是幫助自己減少每天重新做決定的力氣。</div>
 </section>
 
-<!-- JOURNAL -->
+<section id="focus" class="page">
+ <div class="card timer-card">
+  <div class="sub">FOCUS TIME · 專注時光</div>
+  <h2 style="font-size:18px;margin:8px 0">現在，把注意力留給一件事。</h2>
+  <div class="timer-subject"><input id="focusSubject" list="subjectOptions" placeholder="今天要讀什麼科目？例如：資料庫管理系統"><datalist id="subjectOptions"><option>程式設計</option><option>資料庫管理系統</option><option>資訊網路</option><option>人工智慧與機器學習</option><option>職場英文</option><option>專題</option></datalist></div>
+  <div class="timer-clock" id="timerDisplay">25:00</div>
+  <div class="sub" id="timerStatus">選擇時間，準備開始吧 ☁️</div>
+  <div class="preset-row">
+   <button class="preset active" onclick="setPreset(25,this)">25 分鐘</button>
+   <button class="preset" onclick="setPreset(45,this)">45 分鐘</button>
+   <button class="preset" onclick="setPreset(50,this)">50 分鐘</button>
+   <button class="preset" onclick="setPreset(60,this)">60 分鐘</button>
+  </div>
+  <div class="timer-actions">
+   <button class="btn" id="startBtn" onclick="startTimer()">開始專注</button>
+   <button class="btn blue" onclick="pauseTimer()">暫停</button>
+   <button class="btn ghost" onclick="resetTimer()">重設</button>
+  </div>
+  <p class="hint" style="margin-top:17px">小提醒：開始前先選好科目。完成一輪後，會自動記錄專注時間。</p>
+ </div>
+ <div class="two-col">
+  <div class="card"><div class="card-title"><h2>📚 今日讀書紀錄</h2><span class="sub" id="todayStudyTotal">0 分鐘</span></div><div id="todaySessions"></div></div>
+  <div class="card"><div class="card-title"><h2>🌿 累積專注</h2><span class="sub">所有已完成的計時</span></div><div class="review-grid"><div class="review-box"><p>累積時數</p><strong id="allStudyHours">0</strong></div><div class="review-box"><p>完成番茄鐘</p><strong id="allStudySessions">0</strong></div></div></div>
+ </div>
+</section>
+
 <section id="journal" class="page">
-  <div class="card">
-    <div class="card-title">
-      <h2>📖 每日日記</h2>
-      <span class="sub">DEAR DIARY</span>
-    </div>
-    <input type="date" id="journalDate" onchange="loadJournal()">
-    <div class="section">
-      <p style="font-size:13px">今天的心情是？</p>
-      <div class="mood-row" id="moodRow">
-        <button class="mood" onclick="setMood('😊',this)">😊</button>
-        <button class="mood" onclick="setMood('🥰',this)">🥰</button>
-        <button class="mood" onclick="setMood('😐',this)">😐</button>
-        <button class="mood" onclick="setMood('😔',this)">😔</button>
-        <button class="mood" onclick="setMood('😴',this)">😴</button>
-      </div>
-    </div>
-    <div class="section">
-      <p style="font-size:13px">今天發生了什麼？</p>
-      <textarea id="journalContent" placeholder="今天做了什麼、遇到了什麼人、學到了什麼？&#10;&#10;不用寫得很完整，想到什麼就寫什麼。"></textarea>
-    </div>
-    <div class="section">
-      <p style="font-size:13px">給今天的自己一句話</p>
-      <input id="journalNote" placeholder="例如：今天雖然很累，但我有努力。">
-    </div>
-    <button class="btn" style="margin-top:15px;width:100%" onclick="saveJournal()">儲存日記 ♡</button>
-    <p class="sub" id="journalStatus" style="text-align:center;margin-top:10px"></p>
-  </div>
+ <div class="card">
+  <div class="card-title"><h2>📖 每日日記</h2><span class="sub">DEAR DIARY</span></div>
+  <input type="date" id="journalDate" onchange="loadJournal()">
+  <div class="section"><p>今天的心情是？</p><div class="mood-row" id="moodRow">
+   <button class="mood" onclick="setMood('😊',this)">😊</button><button class="mood" onclick="setMood('🥰',this)">🥰</button><button class="mood" onclick="setMood('😐',this)">😐</button><button class="mood" onclick="setMood('😔',this)">😔</button><button class="mood" onclick="setMood('😴',this)">😴</button>
+  </div></div>
+  <div class="section"><p>今天發生了什麼？</p><textarea id="journalContent" placeholder="今天做了什麼、遇到了什麼人、學到了什麼？&#10;&#10;不用寫得很完整，想到什麼就寫什麼。"></textarea></div>
+  <div class="section"><p>給今天的自己一句話</p><input id="journalNote" placeholder="例如：今天雖然很累，但我有努力。"></div>
+  <button class="btn" style="margin-top:15px;width:100%" onclick="saveJournal()">儲存日記 ♡</button>
+  <p class="sub" id="journalStatus" style="text-align:center;margin-top:10px"></p>
+ </div>
 </section>
 
-<!-- REVIEW -->
+<section id="future" class="page">
+ <div class="hero">
+  <div class="sub">YOUR FUTURE, YOUR PACE</div>
+  <h1>慢慢靠近想成為的自己。 ✨</h1>
+  <p>把遠大的願望拆成今天能做的一小步。目標可以調整，不需要一次想好所有事情。</p>
+ </div>
+ <div class="card">
+  <div class="card-title"><h2>🧭 我的未來藍圖</h2><span class="sub">MY GOALS</span></div>
+  <div id="goalList"></div>
+  <button class="btn" style="width:100%;margin-top:13px" onclick="openGoalForm()">＋ 新增一個目標</button>
+ </div>
+ <div class="card" id="goalForm" style="display:none">
+  <div class="card-title"><h2 id="goalFormTitle">新增目標</h2><button class="delete" onclick="closeGoalForm()">×</button></div>
+  <input id="goalName" placeholder="目標名稱，例如：多益達到 800 分">
+  <div class="section"><select id="goalCategory"><option>學業</option><option>技能</option><option>職涯</option><option>個人成長</option><option>生活</option><option>其他</option></select></div>
+  <div class="section"><input id="goalDeadline" type="date" aria-label="目標期限"></div>
+  <div class="section"><label class="hint" for="goalProgress">目前進度：<strong id="goalProgressLabel">0%</strong></label><input id="goalProgress" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('goalProgressLabel').textContent=this.value+'%'"></div>
+  <div class="section"><textarea id="goalNext" style="min-height:85px" placeholder="下一個小行動：例如每天練習英文 20 分鐘"></textarea></div>
+  <div class="add-row"><button class="btn" onclick="saveGoal()">儲存目標</button><button class="btn ghost" onclick="closeGoalForm()">取消</button></div>
+  <input type="hidden" id="goalId">
+ </div>
+ <div class="quote">你不需要今天就抵達未來，只要今天願意往前一點點。</div>
+</section>
+
 <section id="review" class="page">
-  <div class="card">
-    <div class="card-title">
-      <h2>🌙 每週回顧</h2>
-      <span class="sub">LOOK BACK & GROW</span>
-    </div>
-    <p class="sub">看看這週的自己，已經完成了多少事情。</p>
-    <div class="review-grid" style="margin-top:17px">
-      <div class="review-box"><p>完成待辦</p><strong id="doneCount">0</strong></div>
-      <div class="review-box"><p>完成 SOP</p><strong id="sopCount">0</strong></div>
-      <div class="review-box"><p>寫下日記</p><strong id="journalCount">0</strong></div>
-      <div class="review-box"><p>記錄亮點</p><strong id="highlightCount">0</strong></div>
-    </div>
-    <div class="section">
-      <h2 style="font-size:15px">這週想對自己說的話</h2>
-      <textarea id="weeklyNote" placeholder="這週最滿意的事情是什麼？&#10;下週想改善什麼？&#10;有沒有好好照顧自己？"></textarea>
-      <button class="btn blue" style="margin-top:10px" onclick="saveWeekly()">儲存週記</button>
-    </div>
+ <div class="card">
+  <div class="card-title"><h2>🌙 每週回顧</h2><span class="sub">LOOK BACK & GROW</span></div>
+  <p class="sub">看看這週的自己，已經完成了多少事情。</p>
+  <div class="review-grid" style="margin-top:17px">
+   <div class="review-box"><p>完成待辦</p><strong id="doneCount">0</strong></div><div class="review-box"><p>完成 SOP</p><strong id="sopCount">0</strong></div>
+   <div class="review-box"><p>寫下日記</p><strong id="journalCount">0</strong></div><div class="review-box"><p>記錄亮點</p><strong id="highlightCount">0</strong></div>
   </div>
-  <div class="card">
-    <h2 style="font-size:15px">📦 資料備份</h2>
-    <p class="sub">把你的 SOP、日記與待辦匯出保存。</p>
-    <div class="add-row">
-      <button class="btn" onclick="exportData()">匯出備份 JSON</button>
-      <label class="btn blue" style="display:inline-flex;align-items:center">
-        匯入備份
-        <input type="file" accept=".json" style="display:none" onchange="importData(event)">
-      </label>
-    </div>
-    <small class="hint">建議定期備份，避免瀏覽器資料遺失。</small>
-  </div>
+  <div class="section"><h2 style="font-size:15px">這週想對自己說的話</h2><textarea id="weeklyNote" placeholder="這週最滿意的事情是什麼？&#10;下週想改善什麼？&#10;有沒有好好照顧自己？"></textarea><button class="btn blue" style="margin-top:10px" onclick="saveWeekly()">儲存週記</button></div>
+ </div>
+ <div class="card">
+  <h2 style="font-size:15px">📦 資料備份</h2><p class="sub">把你的 SOP、日記、目標與讀書紀錄匯出保存。</p>
+  <div class="add-row"><button class="btn" onclick="exportData()">匯出備份 JSON</button><label class="btn blue" style="display:inline-flex;align-items:center">匯入備份<input type="file" accept=".json" style="display:none" onchange="importData(event)"></label></div>
+  <small class="hint">建議定期備份。資料目前存在這個瀏覽器，不會自動同步到其他裝置。</small>
+ </div>
 </section>
-
 </div>
 
 <nav>
-  <button class="active" onclick="showPage('home',this)"><span>🏠</span>今天</button>
-  <button onclick="showPage('sop',this)"><span>🌷</span>我的 SOP</button>
-  <button onclick="showPage('journal',this)"><span>📖</span>日記</button>
-  <button onclick="showPage('review',this)"><span>🌙</span>回顧</button>
+ <button class="active" onclick="showPage('home',this)"><span>🏠</span>今天</button>
+ <button onclick="showPage('sop',this)"><span>🌷</span>SOP</button>
+ <button onclick="showPage('focus',this)"><span>⏳</span>專注</button>
+ <button onclick="showPage('journal',this)"><span>📖</span>日記</button>
+ <button onclick="showPage('future',this)"><span>🎯</span>藍圖</button>
+ <button onclick="showPage('review',this)"><span>🌙</span>回顧</button>
 </nav>
 
 <script>
-const KEY='little_by_little_v1';
+const KEY='little_by_little_v2';
 const weekdays=['日','一','二','三','四','五','六'];
-const today=()=>new Date().toLocaleDateString('en-CA');
-const shift=(date,n)=>{
-  const d=new Date(date+'T12:00:00');
-  d.setDate(d.getDate()+n);
-  return d.toLocaleDateString('en-CA');
-};
-let data=JSON.parse(localStorage.getItem(KEY)||'{}');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const shift=(date,n)=>{const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+let data={};
+try{data=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){data={}}
 data.sops=data.sops||Array.from({length:7},()=>[]);
-data.todos=data.todos||{};
-data.checked=data.checked||{};
-data.journals=data.journals||{};
-data.highlights=data.highlights||{};
-data.sopChecks=data.sopChecks||{};
-data.weekly=data.weekly||{};
-let editDay=new Date().getDay();
-let mood='';
-
-function save(){
-  localStorage.setItem(KEY,JSON.stringify(data));
-}
-function esc(s){
-  return String(s).replace(/[&<>"']/g,c=>({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[c]));
-}
+data.todos=data.todos||{};data.checked=data.checked||{};data.journals=data.journals||{};
+data.highlights=data.highlights||{};data.sopChecks=data.sopChecks||{};data.weekly=data.weekly||{};
+data.goals=data.goals||[];data.sessions=data.sessions||[];data.carried=data.carried||{};
+let editDay=new Date().getDay(),mood='',editingGoal=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){alert('儲存空間不足，請先匯出備份。')}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showPage(id,btn){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
-  if(btn)btn.classList.add('active');
-  else{
-    const index=['home','sop','journal','review'].indexOf(id);
-    document.querySelectorAll('nav button')[index].classList.add('active');
-  }
-  if(id==='home')renderHome();
-  if(id==='sop')renderSop();
-  if(id==='review')renderReview();
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');else document.querySelectorAll('nav button')[['home','sop','focus','journal','future','review'].indexOf(id)].classList.add('active');
+ if(id==='home')renderHome();if(id==='sop')renderSop();if(id==='focus')renderStudy();if(id==='journal')loadJournal();if(id==='future')renderGoals();if(id==='review')renderReview();
+ window.scrollTo({top:0,behavior:'smooth'});
 }
 function carryTodos(date){
-  if(data.carried&&data.carried[date])return;
-  const previous=shift(date,-1);
-  const old=data.todos[previous]||[];
-  const newItems=old.filter(t=>!t.done).map(t=>({
-    id:Date.now()+Math.random(),text:t.text,done:false,carried:true
-  }));
-  data.todos[date]=[...(data.todos[date]||[]),...newItems];
-  data.carried=data.carried||{};
-  data.carried[date]=true;
-  save();
+ if(data.carried[date])return;
+ const old=data.todos[shift(date,-1)]||[];
+ const carry=old.filter(t=>!t.done).map(t=>({id:Date.now()+Math.random(),text:t.text,done:false,carried:true}));
+ data.todos[date]=[...(data.todos[date]||[]),...carry];data.carried[date]=true;save();
 }
 function renderHome(){
-  const d=today();
-  carryTodos(d);
-  const date=new Date();
-  document.getElementById('headerDate').textContent=
-    `${date.getFullYear()}.${date.getMonth()+1}.${date.getDate()}`;
-  document.getElementById('sopDay').textContent='星期'+weekdays[date.getDay()];
-  const hour=date.getHours();
-  document.getElementById('greeting').textContent=
-    hour<11?'早安，今天也慢慢來 ☀️':
-    hour<18?'午安，記得休息一下 ☁️':'晚安，今天辛苦了 🌙';
-  document.getElementById('highlight').value=data.highlights[d]||'';
-
-  const routines=data.sops[date.getDay()]||[];
-  const checks=data.sopChecks[d]||[];
-  document.getElementById('sopList').innerHTML=routines.length?
-    routines.map((s,i)=>`
-      <div class="task ${checks.includes(i)?'done':''}">
-        <input class="check" type="checkbox" ${checks.includes(i)?'checked':''}
-          onchange="toggleSop(${i},this.checked)">
-        <span class="task-name">${esc(s)}</span>
-      </div>`).join(''):
-    '<div class="empty">還沒有設定今日 SOP 🌱<br>可以到「我的 SOP」新增習慣。</div>';
-
-  const todos=data.todos[d]||[];
-  document.getElementById('todoList').innerHTML=todos.length?
-    todos.map(t=>`
-      <div class="task ${t.done?'done':''}">
-        <input class="check" type="checkbox" ${t.done?'checked':''}
-          onchange="toggleTodo(${t.id},this.checked)">
-        <span class="task-name">${esc(t.text)}
-          ${t.carried?'<small class="sub"> · 昨日延續</small>':''}
-        </span>
-        <button class="delete" onclick="deleteTodo(${t.id})">×</button>
-      </div>`).join(''):
-    '<div class="empty">今天還沒有待辦事項 ♡</div>';
-
-  const total=routines.length+todos.length;
-  const done=checks.length+todos.filter(t=>t.done).length;
-  document.getElementById('progressText').textContent=
-    (total?Math.round(done/total*100):0)+'%';
+ const d=today();carryTodos(d);const now=new Date();
+ document.getElementById('headerDate').textContent=`${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`;
+ document.getElementById('sopDay').textContent='星期'+weekdays[now.getDay()];
+ const h=now.getHours();document.getElementById('greeting').textContent=h<11?'早安，今天也慢慢來 ☀️':h<18?'午安，記得休息一下 ☁️':'晚安，今天辛苦了 🌙';
+ document.getElementById('highlight').value=data.highlights[d]||'';
+ const routines=data.sops[now.getDay()]||[],checks=data.sopChecks[d]||[];
+ document.getElementById('sopList').innerHTML=routines.length?routines.map((s,i)=>`<div class="task ${checks.includes(i)?'done':''}"><input class="check" type="checkbox" ${checks.includes(i)?'checked':''} onchange="toggleSop(${i},this.checked)"><span class="task-name">${esc(s)}</span></div>`).join(''):'<div class="empty">還沒有設定今日 SOP 🌱<br>可以到「SOP」新增習慣。</div>';
+ const todos=data.todos[d]||[];
+ document.getElementById('todoList').innerHTML=todos.length?todos.map(t=>`<div class="task ${t.done?'done':''}"><input class="check" type="checkbox" ${t.done?'checked':''} onchange="toggleTodo(${t.id},this.checked)"><span class="task-name">${esc(t.text)} ${t.carried?'<small class="sub">· 昨日延續</small>':''}</span><button class="delete" onclick="deleteTodo(${t.id})">×</button></div>`).join(''):'<div class="empty">今天還沒有待辦事項 ♡</div>';
+ const total=routines.length+todos.length,done=checks.length+todos.filter(t=>t.done).length;
+ document.getElementById('progressText').textContent=(total?Math.round(done/total*100):0)+'%';
+ const active=data.goals.filter(g=>g.progress<100).slice(0,2);
+ document.getElementById('homeGoals').innerHTML=active.length?active.map(g=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(g.name)}</span><span class="sub">${g.progress}%</span></div><div class="bar"><i style="width:${g.progress}%"></i></div></div>`).join(''):'<div class="empty">還沒有設定目標，去未來藍圖寫下想前進的方向吧。</div>';
 }
-function addTodo(){
-  const input=document.getElementById('todoInput');
-  const text=input.value.trim();
-  if(!text)return;
-  const d=today();carryTodos(d);
-  data.todos[d].push({id:Date.now(),text,done:false});
-  input.value='';save();renderHome();
-}
-function toggleTodo(id,checked){
-  const item=(data.todos[today()]||[]).find(t=>t.id===id);
-  if(item)item.done=checked;
-  save();renderHome();
-}
-function deleteTodo(id){
-  data.todos[today()]=(data.todos[today()]||[]).filter(t=>t.id!==id);
-  save();renderHome();
-}
-function toggleSop(i,checked){
-  const d=today();
-  let checks=data.sopChecks[d]||[];
-  checks=checked?[...checks,i]:checks.filter(x=>x!==i);
-  data.sopChecks[d]=checks;save();renderHome();
-}
-function saveHighlight(){
-  data.highlights[today()]=document.getElementById('highlight').value;
-  save();
-}
+function addTodo(){const el=document.getElementById('todoInput'),text=el.value.trim();if(!text)return;const d=today();carryTodos(d);data.todos[d].push({id:Date.now(),text,done:false});el.value='';save();renderHome()}
+function toggleTodo(id,checked){const t=(data.todos[today()]||[]).find(x=>x.id===id);if(t)t.done=checked;save();renderHome()}
+function deleteTodo(id){data.todos[today()]=(data.todos[today()]||[]).filter(t=>t.id!==id);save();renderHome()}
+function toggleSop(i,checked){const d=today();let a=data.sopChecks[d]||[];data.sopChecks[d]=checked?[...a,i]:a.filter(x=>x!==i);save();renderHome()}
+function saveHighlight(){data.highlights[today()]=document.getElementById('highlight').value;save()}
 function renderSop(){
-  document.getElementById('dayGrid').innerHTML=weekdays.map((d,i)=>`
-    <button class="day-btn ${editDay===i?'active':''} ${new Date().getDay()===i?'today':''}"
-      onclick="selectDay(${i})">週${d}</button>`).join('');
-  document.getElementById('sopTitle').textContent='星期'+weekdays[editDay]+'的 SOP';
-  document.getElementById('sopEditList').innerHTML=data.sops[editDay].length?
-    data.sops[editDay].map((s,i)=>`
-      <div class="task">
-        <span class="task-name">${esc(s)}</span>
-        <button class="delete" onclick="removeSop(${i})">×</button>
-      </div>`).join(''):
-    '<div class="empty">這天還沒有設定習慣。</div>';
+ document.getElementById('dayGrid').innerHTML=weekdays.map((d,i)=>`<button class="day-btn ${editDay===i?'active':''} ${new Date().getDay()===i?'today':''}" onclick="selectDay(${i})">週${d}</button>`).join('');
+ document.getElementById('sopTitle').textContent='星期'+weekdays[editDay]+'的 SOP';
+ document.getElementById('sopEditList').innerHTML=data.sops[editDay].length?data.sops[editDay].map((s,i)=>`<div class="task"><span class="task-name">${esc(s)}</span><button class="delete" onclick="removeSop(${i})">×</button></div>`).join(''):'<div class="empty">這天還沒有設定習慣。</div>';
 }
-function selectDay(i){editDay=i;renderSop();}
-function addSop(){
-  const input=document.getElementById('sopInput');
-  const text=input.value.trim();
-  if(!text)return;
-  data.sops[editDay].push(text);
-  input.value='';save();renderSop();
-}
-function removeSop(i){
-  data.sops[editDay].splice(i,1);save();renderSop();
-}
+function selectDay(i){editDay=i;renderSop()}
+function addSop(){const el=document.getElementById('sopInput'),s=el.value.trim();if(!s)return;data.sops[editDay].push(s);el.value='';save();renderSop()}
+function removeSop(i){data.sops[editDay].splice(i,1);save();renderSop()}
 function loadJournal(){
-  const d=document.getElementById('journalDate').value;
-  const j=data.journals[d]||{};
-  document.getElementById('journalContent').value=j.content||'';
-  document.getElementById('journalNote').value=j.note||'';
-  mood=j.mood||'';
-  document.querySelectorAll('.mood').forEach(b=>
-    b.classList.toggle('active',b.textContent===mood));
+ const el=document.getElementById('journalDate');if(!el.value)el.value=today();const j=data.journals[el.value]||{};
+ document.getElementById('journalContent').value=j.content||'';document.getElementById('journalNote').value=j.note||'';mood=j.mood||'';
+ document.querySelectorAll('.mood').forEach(b=>b.classList.toggle('active',b.textContent===mood));
 }
-function setMood(value,el){
-  mood=value;
-  document.querySelectorAll('.mood').forEach(b=>b.classList.remove('active'));
-  el.classList.add('active');
+function setMood(v,el){mood=v;document.querySelectorAll('.mood').forEach(b=>b.classList.remove('active'));el.classList.add('active')}
+function saveJournal(){const d=document.getElementById('journalDate').value;data.journals[d]={content:document.getElementById('journalContent').value,note:document.getElementById('journalNote').value,mood};save();document.getElementById('journalStatus').textContent='已儲存，今天的紀錄好好收藏起來了 ♡'}
+function openGoalForm(g=null){
+ editingGoal=g?g.id:null;document.getElementById('goalForm').style.display='block';
+ document.getElementById('goalFormTitle').textContent=g?'編輯目標':'新增目標';
+ document.getElementById('goalId').value=g?g.id:'';
+ document.getElementById('goalName').value=g?g.name:'';
+ document.getElementById('goalCategory').value=g?g.category:'學業';
+ document.getElementById('goalDeadline').value=g?g.deadline:'';
+ document.getElementById('goalProgress').value=g?g.progress:0;
+ document.getElementById('goalProgressLabel').textContent=(g?g.progress:0)+'%';
+ document.getElementById('goalNext').value=g?g.next:'';
+ document.getElementById('goalForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function saveJournal(){
-  const d=document.getElementById('journalDate').value;
-  data.journals[d]={
-    content:document.getElementById('journalContent').value,
-    note:document.getElementById('journalNote').value,
-    mood
-  };
-  save();
-  document.getElementById('journalStatus').textContent='已儲存，今天的紀錄好好收藏起來了 ♡';
+function closeGoalForm(){document.getElementById('goalForm').style.display='none';editingGoal=null}
+function saveGoal(){
+ const name=document.getElementById('goalName').value.trim();if(!name){alert('先替目標取個名字吧！');return}
+ const g={id:editingGoal||Date.now(),name,category:document.getElementById('goalCategory').value,deadline:document.getElementById('goalDeadline').value,progress:Number(document.getElementById('goalProgress').value),next:document.getElementById('goalNext').value.trim()};
+ if(editingGoal){const i=data.goals.findIndex(x=>x.id===editingGoal);if(i>=0)data.goals[i]=g}else data.goals.push(g);
+ save();closeGoalForm();renderGoals();
+}
+function deleteGoal(id){if(!confirm('確定要刪除這個目標嗎？'))return;data.goals=data.goals.filter(g=>g.id!==id);save();renderGoals()}
+function renderGoals(){
+ document.getElementById('goalList').innerHTML=data.goals.length?data.goals.map(g=>`<div class="goal"><div class="goal-top"><div><div class="goal-title">${esc(g.name)}</div><div class="goal-meta">${esc(g.category)}${g.deadline?' · 期限 '+esc(g.deadline):''}</div></div><strong style="color:#987b8d">${g.progress}%</strong></div><div class="bar"><i style="width:${g.progress}%"></i></div>${g.next?`<div class="hint">下一步：${esc(g.next)}</div>`:''}<div class="goal-actions"><button class="btn small blue" onclick='openGoalForm(data.goals.find(x=>x.id===${JSON.stringify(g.id)}))'>編輯 / 更新進度</button><button class="btn small ghost" onclick="deleteGoal(${JSON.stringify(g.id)})">刪除</button></div></div>`).join(''):'<div class="empty">你的藍圖還是空白的。先寫下一個小目標吧 🌱</div>';
+}
+let duration=25*60,remaining=duration,timerInterval=null,running=false;
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function updateTimer(){document.getElementById('timerDisplay').textContent=fmt(remaining);document.title=(running?fmt(remaining)+' · ':'')+'little by little.'}
+function setPreset(min,el){if(running)return;duration=min*60;remaining=duration;document.querySelectorAll('.preset').forEach(x=>x.classList.remove('active'));el.classList.add('active');document.getElementById('timerStatus').textContent='選擇時間，準備開始吧 ☁️';updateTimer()}
+function startTimer(){
+ const subject=document.getElementById('focusSubject').value.trim();if(!subject){document.getElementById('focusSubject').focus();document.getElementById('timerStatus').textContent='先填寫今天要讀的科目喔！';return}
+ if(running)return;running=true;document.getElementById('startBtn').textContent='繼續專注';document.getElementById('timerStatus').textContent='專注中，加油！你正在為自己累積實力。';
+ timerInterval=setInterval(()=>{remaining--;updateTimer();if(remaining<=0)finishTimer()},1000);
+}
+function pauseTimer(){if(!running)return;clearInterval(timerInterval);running=false;document.getElementById('timerStatus').textContent='已暫停，休息一下也沒關係。';document.getElementById('startBtn').textContent='繼續專注'}
+function resetTimer(){clearInterval(timerInterval);running=false;remaining=duration;document.getElementById('startBtn').textContent='開始專注';document.getElementById('timerStatus').textContent='計時已重設。準備好再開始吧。';updateTimer()}
+function finishTimer(){
+ clearInterval(timerInterval);running=false;const subject=document.getElementById('focusSubject').value.trim();
+ const minutes=Math.round(duration/60);data.sessions.push({id:Date.now(),date:today(),subject,minutes,completed:true});save();
+ remaining=0;updateTimer();document.getElementById('timerStatus').textContent='完成一輪專注！做得很好，記得休息一下 ♡';document.getElementById('startBtn').textContent='再開始一輪';
+ renderStudy();if('vibrate'in navigator)navigator.vibrate([150,80,150]);
+}
+function renderStudy(){
+ const todaySessions=data.sessions.filter(s=>s.date===today());const mins=todaySessions.reduce((a,s)=>a+s.minutes,0);
+ document.getElementById('todayStudyTotal').textContent=mins+' 分鐘';
+ document.getElementById('todaySessions').innerHTML=todaySessions.length?todaySessions.slice().reverse().map(s=>`<div class="session-row"><div><div class="session-name">${esc(s.subject)}</div><div class="session-detail">${s.minutes} 分鐘 · ${new Date(s.id).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})}</div></div><span>✓</span></div>`).join(''):'<div class="empty">今天還沒有完成的計時紀錄。</div>';
+ const all=data.sessions.reduce((a,s)=>a+s.minutes,0);
+ document.getElementById('allStudyHours').textContent=(all/60).toFixed(1);
+ document.getElementById('allStudySessions').textContent=data.sessions.length;
 }
 function renderReview(){
-  const now=new Date();
-  const start=shift(today(),-now.getDay());
-  const dates=Array.from({length:7},(_,i)=>shift(start,i));
-  let done=0,sopDone=0,journals=0,highlights=0;
-  dates.forEach(d=>{
-    done+=(data.todos[d]||[]).filter(t=>t.done).length;
-    sopDone+=(data.sopChecks[d]||[]).length;
-    if(data.journals[d]&&(data.journals[d].content||data.journals[d].note))journals++;
-    if(data.highlights[d])highlights++;
-  });
-  document.getElementById('doneCount').textContent=done;
-  document.getElementById('sopCount').textContent=sopDone;
-  document.getElementById('journalCount').textContent=journals;
-  document.getElementById('highlightCount').textContent=highlights;
-  document.getElementById('weeklyNote').value=data.weekly[start]||'';
-  window.reviewStart=start;
+ const now=new Date(),start=shift(today(),-now.getDay()),dates=Array.from({length:7},(_,i)=>shift(start,i));
+ let done=0,sopDone=0,journals=0,highlights=0;
+ dates.forEach(d=>{done+=(data.todos[d]||[]).filter(t=>t.done).length;sopDone+=(data.sopChecks[d]||[]).length;if(data.journals[d]&&(data.journals[d].content||data.journals[d].note))journals++;if(data.highlights[d])highlights++});
+ document.getElementById('doneCount').textContent=done;document.getElementById('sopCount').textContent=sopDone;document.getElementById('journalCount').textContent=journals;document.getElementById('highlightCount').textContent=highlights;
+ document.getElementById('weeklyNote').value=data.weekly[start]||'';window.reviewStart=start;
 }
-function saveWeekly(){
-  data.weekly[window.reviewStart]=document.getElementById('weeklyNote').value;
-  save();alert('本週回顧已儲存 ♡');
-}
-function exportData(){
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download='little-by-little-backup.json';
-  a.click();URL.revokeObjectURL(a.href);
-}
-function importData(event){
-  const file=event.target.files[0];
-  if(!file)return;
-  const reader=new FileReader();
-  reader.onload=()=>{
-    try{
-      const imported=JSON.parse(reader.result);
-      if(!imported.sops||!imported.todos||!imported.journals)
-        throw new Error('格式錯誤');
-      if(confirm('匯入會覆蓋目前資料，確定嗎？')){
-        data=imported;save();location.reload();
-      }
-    }catch(e){alert('檔案格式不正確，請確認備份檔案。');}
-  };
-  reader.readAsText(file);
-}
-document.getElementById('journalDate').value=today();
-renderHome();
-loadJournal();
+function saveWeekly(){data.weekly[window.reviewStart]=document.getElementById('weeklyNote').value;save();alert('本週回顧已儲存 ♡')}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='little-by-little-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(event){const file=event.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!x.sops||!x.todos||!x.journals)throw Error();if(confirm('匯入會覆蓋目前資料，確定嗎？')){data=x;save();location.reload()}}catch(e){alert('檔案格式不正確，請確認備份檔案。')}};reader.readAsText(file)}
+document.getElementById('journalDate').value=today();renderHome();loadJournal();updateTimer();
 </script>
 </body>
-</html>
+</html>'''
+path = Path("/mnt/data/index.html")
+path.write_text(html, encoding="utf-8")
+print(f"已建立：{path}（{path.stat().st_size:,} bytes）")
